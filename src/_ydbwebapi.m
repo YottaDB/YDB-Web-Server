@@ -347,6 +347,10 @@ filesys(argpath) ; Handle reads from File system.
 	if reqfile="" do setError^%ydbwebutils("404","File not found") quit
 	if rootpath'=$zextract(reqfile,1,$length(rootpath)) do setError^%ydbwebutils("403","Path falls outside start-up directory") quit
 	;
+	; Use the path we just verified from here on. $ZPARSE removes ".." textually, but the OS follows symlinks first,
+	; so opening the original path would let link/../file read from the parent of the directory link points to.
+	set path=reqfile
+	;
 	; GT.M errors out on file not found
 	new $etrap set $etrap="goto filesyse"
 	;

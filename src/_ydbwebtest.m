@@ -566,6 +566,20 @@ tPathTraversal ; @TEST Path traversal
 	. if httpstatus=403 do tf^%ut(return(2)["Path falls outside start-up directory")
 	. if httpstatus=404 do tf^%ut(return(2)["File not found")
 	. do eq^%ut($zclose,22,url) ; curl error
+	;
+	; Symlinks to directories are followed, but .. after a symlink must not get to the parent of the symlink's target
+	open "pipe":(shell="/bin/sh":command="mkdir -p /tmp/badpath/dir && ln -sfn /tmp/badpath/dir /tmp/goodpath/link":readonly:writeonly)::"pipe"
+	use "pipe" close "pipe"
+	if $zclose set $ecode=",U1," ; something went wrong
+	new f3 set f3="/tmp/badpath/dir/linked.txt"
+	open f3:newversion use f3 write "linked file",! close f3
+	for url="link/linked.txt","link/../myfile.txt" do
+	. open "p":(shell="/bin/sh":command="curl --fail-with-body -Ss --path-as-is http://127.0.0.1:55730/"_url)::"pipe"
+	. use "p"
+	. read return
+	. close "p"
+	. do eq^%ut($zclose,0,url)
+	. do eq^%ut(return,$select(url="link/linked.txt":"linked file",1:"good file"),url)
 	do stop(serverjob)
 	quit
 	;
