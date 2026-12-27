@@ -69,7 +69,9 @@ gloreturn3 ; GET /test/gloreturn3 - Used by Unit Tests to ensure a single global
 	quit
 	;
 utf8get ; GET /test/utf8/get
-	set httprsp=httpargs("foo")
+	; Client data must go in a subscripted node: an unsubscripted value starting with ^ is
+	; taken as the name of a global to send and then kill
+	set httprsp(1)=httpargs("foo")
 	set httprsp("mime")="text/plain; charset=UTF-8"
 	quit
 	;
@@ -285,7 +287,8 @@ simsodiumerr ; GET /test/simsodiumerr Simulate libsodium runtime error
 uppercase ; GET /test/uppercase Use upper case variables
 	new args merge args=HTTPARGS
 	set HTTPRSP("mime")="text/plain"
-	set HTTPRSP=@$query(args)
+	; Subscripted for the same reason as in utf8get
+	set HTTPRSP(1)=@$query(args)
 	quit
 	;
 globaldir ; GET /test/zgbldir Test X-YDB-Global-Directory
@@ -419,7 +422,7 @@ filesyse ; 500
 	;
 	; Copyright (c) 2013-2020 Sam Habiel
 	; Copyright (c) 2018 Kenneth McGlothlen
-	; Copyright (c) 2022-2025 YottaDB LLC
+	; Copyright (c) 2022-2026 YottaDB LLC
 	;
 	;Licensed under the Apache License, Version 2.0 (the "License");
 	;you may not use this file except in compliance with the License.

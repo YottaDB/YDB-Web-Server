@@ -1057,6 +1057,15 @@ tVersion ; @TEST version
 	do tf^%ut($data(version("version")))
 	quit
 	;
+tcaret ; @TEST Client data starting with ^ is returned as is
+	; NB: No need for the global to exist. If the server evaluates the data, we get something other than what we sent.
+	new url,return
+	for url="test/utf8/get","test/uppercase" do
+	. open "p":(shell="/bin/sh":command="curl -sS -m 5 'http://127.0.0.1:55728/"_url_"?foo=%5Ewebcaret'":readonly)::"pipe"
+	. use "p" read return close "p"
+	. do eq^%ut(return,"^webcaret",url)
+	quit
+	;
 tUppercase ; @TEST uppercase HTTP variables
 	new httpStatus,return
 	new status set status=$&libcurl.curl(.httpStatus,.return,"GET","http://127.0.0.1:55728/test/uppercase?foo=boo")
@@ -1520,7 +1529,7 @@ EOR ;
 	;
 	; Copyright (c) 2018-2020 Sam Habiel
 	; Copyright (c) 2019 Christopher Edwards
-	; Copyright (c) 2022-2025 YottaDB LLC
+	; Copyright (c) 2022-2026 YottaDB LLC
 	;
 	;Licensed under the Apache License, Version 2.0 (the "License");
 	;you may not use this file except in compliance with the License.
